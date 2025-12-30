@@ -1,11 +1,23 @@
 <!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
 <div class="min-h-screen flex items-center justify-center bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
     <nz-card class="w-full max-w-md shadow-lg">
-        <div class="text-center mb-8">
-            <h2 class="text-3xl font-bold text-gray-900">Create account</h2>
-            <p class="mt-2 text-gray-600">Enter your details to get started.</p>
+        <div class="text-center mb-6">
+            <h2 class="text-3xl font-bold text-gray-900">
+                {{ currentStep === 0 ? 'Create account' : 'Verify your email' }}
+            </h2>
+            <p class="mt-2 text-gray-600">
+                {{ currentStep === 0 ? 'Enter your details to get started.' : 'We sent a code to ' + userEmail }}
+            </p>
         </div>
 
+        <!-- Step Indicator -->
+        <nz-steps [nzCurrent]="currentStep" nzSize="small" class="mb-6">
+            <nz-step nzTitle="Details"></nz-step>
+            <nz-step nzTitle="Verify"></nz-step>
+        </nz-steps>
+
+        <!-- Step 1: Signup Form -->
+        @if (currentStep === 0) {
         <form nz-form [formGroup]="signupForm" (ngSubmit)="onSubmit()" nzLayout="vertical">
             <nz-form-item>
                 <nz-form-label nzRequired nzFor="name">Full Name</nz-form-label>
@@ -58,7 +70,7 @@
 
             <button nz-button nzType="primary" nzBlock nzSize="large" [nzLoading]="isLoading"
                 [disabled]="signupForm.invalid" type="submit" class="mb-4">
-                Create account
+                Continue
             </button>
 
             <div class="text-center">
@@ -68,5 +80,50 @@
                 </a>
             </div>
         </form>
+        }
+
+        <!-- Step 2: OTP Verification -->
+        @if (currentStep === 1) {
+        <form nz-form [formGroup]="otpForm" (ngSubmit)="verifyOtp()" nzLayout="vertical">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                    <span nz-icon nzType="mail" nzTheme="outline" class="text-2xl text-blue-600"></span>
+                </div>
+            </div>
+
+            <nz-form-item>
+                <nz-form-label nzRequired nzFor="otp">Verification Code</nz-form-label>
+                <nz-form-control nzErrorTip="Please enter the 6-digit code">
+                    <nz-input-group nzPrefixIcon="safety">
+                        <input type="text" nz-input formControlName="otp" id="otp"
+                            placeholder="Enter 6-digit code" maxlength="6"
+                            class="text-center text-lg tracking-widest" />
+                    </nz-input-group>
+                </nz-form-control>
+            </nz-form-item>
+
+            <button nz-button nzType="primary" nzBlock nzSize="large" [nzLoading]="isLoading"
+                [disabled]="otpForm.invalid" type="submit" class="mb-4">
+                Verify & Create Account
+            </button>
+
+            <div class="text-center mb-4">
+                <span class="text-gray-600">Didn't receive the code? </span>
+                @if (resendCountdown > 0) {
+                <span class="text-gray-400">Resend in {{ resendCountdown }}s</span>
+                } @else {
+                <a (click)="resendOtp()" class="text-blue-600 hover:text-blue-500 font-medium cursor-pointer">
+                    Resend
+                </a>
+                }
+            </div>
+
+            <div class="text-center">
+                <a (click)="goBack()" class="text-gray-600 hover:text-gray-500 cursor-pointer">
+                    <span nz-icon nzType="arrow-left" nzTheme="outline"></span> Back to signup
+                </a>
+            </div>
+        </form>
+        }
     </nz-card>
 </div>
